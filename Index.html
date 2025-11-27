@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Generador TikTok Kawaii</title>
+
+<style>
+    body{
+        margin:0;
+        font-family:'Poppins', sans-serif;
+        background: linear-gradient(135deg,#ff9ec4,#a6d1ff,#ffd6a5);
+        background-size: 400% 400%;
+        animation:bgMove 12s infinite alternate;
+        text-align:center;
+    }
+
+    @keyframes bgMove {
+        0%{background-position:0% 0%;}
+        100%{background-position:100% 100%;}
+    }
+
+    .title{
+        margin-top:20px;
+        font-size:35px;
+        font-weight:700;
+        color:#fff;
+        text-shadow:0 0 15px #ff69b4;
+    }
+
+    /* IMAGEN OVALADA */
+    .avatar{
+        width:160px;
+        height:200px;
+        object-fit:cover;
+        border-radius:50% / 35%;
+        margin:20px auto;
+        animation:float 3s infinite ease-in-out;
+    }
+
+    @keyframes float{
+        0%{transform:translateY(0);}
+        50%{transform:translateY(-10px);}
+        100%{transform:translateY(0);}
+    }
+
+    .bubble{
+        background:white;
+        padding:15px;
+        border-radius:20px;
+        width:300px;
+        margin:0 auto;
+        box-shadow:0 0 10px #fff;
+        font-weight:600;
+        min-height:50px;
+        color:#444;
+    }
+
+    .btn{
+        margin-top:20px;
+        padding:15px 25px;
+        font-size:20px;
+        border:none;
+        border-radius:50px;
+        background:#ff3cac;
+        color:white;
+        cursor:pointer;
+        animation: heartbeat 1.5s infinite;
+        box-shadow:0 0 20px #ff3cac;
+    }
+
+    @keyframes heartbeat{
+        0%{transform:scale(1);}
+        50%{transform:scale(1.1);}
+        100%{transform:scale(1);}
+    }
+
+    .section-select{
+        margin-top:20px;
+        background:white;
+        padding:10px;
+        border-radius:10px;
+        font-size:18px;
+    }
+
+    .store{
+        margin-top:25px;
+        padding:10px;
+        background:#ffffff40;
+        border-radius:15px;
+    }
+
+    .pack{
+        background:#fff;
+        margin:10px;
+        padding:10px;
+        border-radius:10px;
+        box-shadow:0 0 10px #0003;
+        cursor:pointer;
+        font-weight:600;
+    }
+</style>
+</head>
+<body>
+
+<h1 class="title">✨ Generador TikTok Kawaii ✨</h1>
+
+<img class="avatar" src="https://i.postimg.cc/nhKNZQn0/kytti.jpg">
+
+<div class="bubble" id="bubble">Selecciona una categoría 👇</div>
+
+<select id="section" class="section-select">
+    <optgroup label="⭐ Gratis">
+        <option value="humor">😂 Humor</option>
+        <option value="sad">😔 Sad</option>
+        <option value="amor">❤ Amor</option>
+        <option value="despecho">💔 Despecho</option>
+        <option value="beber">🍻 Beber</option>
+        <option value="motivacion">🔥 Motivación</option>
+        <option value="amistad">🤝 Amistad</option>
+        <option value="random">✨ Random Viral</option>
+    </optgroup>
+
+    <optgroup label="💎 Premium">
+        <option value="chistes_negros">☠ Chistes Negros (50)</option>
+        <option value="humor_extremo">⚫ Humor Extremo (70)</option>
+        <option value="ligue">💋 Ligue TikTok (100)</option>
+        <option value="toxico">💚 Toxic Love (120)</option>
+        <option value="indirectas">🗯 Indirectas (150)</option>
+        <option value="sad_pro">💔 Sad Pro (200)</option>
+        <option value="motivacion_pro">🔥 Motivación Élite (250)</option>
+        <option value="dark">🌑 Dark Vibes (300)</option>
+    </optgroup>
+</select>
+
+<button class="btn" onclick="generatePhrase()">Generar frase</button>
+
+<audio id="clickSound" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_b97a72eae0.mp3?filename=pop-94319.mp3"></audio>
+
+<h2 style="color:white;">💰 Monedas: <span id="coins">0</span></h2>
+<h3 style="color:white;">🔥 Racha diaria: <span id="streak">0</span> días</h3>
+
+<div class="store">
+    <h3>🛒 Tienda PREMIUM</h3>
+
+    <div class="pack" onclick="buyPack('chistes_negros',50)">☠ Chistes Negros - 50</div>
+    <div class="pack" onclick="buyPack('humor_extremo',70)">⚫ Humor Extremo - 70</div>
+    <div class="pack" onclick="buyPack('ligue',100)">💋 Ligue TikTok - 100</div>
+    <div class="pack" onclick="buyPack('toxico',120)">💚 Toxic Love - 120</div>
+    <div class="pack" onclick="buyPack('indirectas',150)">🗯 Indirectas - 150</div>
+    <div class="pack" onclick="buyPack('sad_pro',200)">💔 Sad Pro - 200</div>
+    <div class="pack" onclick="buyPack('motivacion_pro',250)">🔥 Motivación Élite - 250</div>
+    <div class="pack" onclick="buyPack('dark',300)">🌑 Dark Vibes - 300</div>
+</div>
+
+<script>
+/* -----------------------------------------
+      SISTEMA DE MONEDAS + RACHA + GUARDADO
+--------------------------------------------*/
+let coins = Number(localStorage.getItem("coins")) || 0;
+let streak = Number(localStorage.getItem("streak")) || 0;
+let unlocked = JSON.parse(localStorage.getItem("unlocked")) || {
+    chistes_negros:false,
+    humor_extremo:false,
+    ligue:false,
+    toxico:false,
+    indirectas:false,
+    sad_pro:false,
+    motivacion_pro:false,
+    dark:false
+};
+
+document.getElementById("coins").innerText = coins;
+document.getElementById("streak").innerText = streak;
+
+let today = new Date().toDateString();
+let lastDay = localStorage.getItem("lastDay");
+
+if(today !== lastDay){
+    streak++;
+    coins += 10; // MENOS monedas por racha
+    localStorage.setItem("lastDay", today);
+    localStorage.setItem("coins", coins);
+    localStorage.setItem("streak", streak);
+    document.getElementById("coins").innerText = coins;
+    document.getElementById("streak").innerText = streak;
+}
+
+/* -----------------------------------------
+                 FRASES (MUCHAS MÁS)
+--------------------------------------------*/
+const frases = {
+    humor:[
+        "Estoy en forma… redonda es una forma 😂",
+        "Mi wifi es tan lento que hago amistad mientras carga.",
+        "Me levanté motivado… pero se me pasó.",
+        "Si el sueño fuera dinero, yo sería millonario.",
+        "Mi metabolismo está de vacaciones desde 2010 😂",
+        "Sonríe… así confundes a la gente.",
+        "Quería hacer ejercicio, pero el sillón me abrazó.",
+        "No soy flojo, ahorro energía."
+    ],
+    sad:[
+        "A veces solo quiero desaparecer un rato.",
+        "No estoy bien, pero lo estaré.",
+        "Me guardo lo que siento para no molestar.",
+        "Estoy roto, pero sigo.",
+        "Mi silencio habla más que yo.",
+        "Lo que me pasa, nadie lo nota.",
+        "Me acostumbro a estar bien aunque no lo esté.",
+        "A veces ni yo me entiendo."
+    ],
+    amor:[
+        "Eres mi lugar favorito ❤",
+        "Me gustas más de lo que debería.",
+        "Contigo todo es bonito.",
+        "Te pienso y sonrío.",
+        "Tu nombre y mi sonrisa siempre combinan.",
+        "Amarte no fue un plan… pero me encantó.",
+        "Me haces querer quedarme.",
+        "Eres ese ‘no sé qué’ que me encanta."
+    ],
+    despecho:[
+        "Me perdiste, tu problema no el mío.",
+        "Ya no duele, pero tampoco importa.",
+        "El que no te busca, no te quiere.",
+        "Yo lloré, pero aprendí.",
+        "No vuelvo donde ya me perdieron.",
+        "Se te olvidó lo que valgo.",
+        "No era amor, era costumbre.",
+        "Gracias por irte, yo no sabía cómo hacerlo."
+    ],
+    beber:[
+        "Hoy se bebe sin motivo 🍻",
+        "La vida es corta, una cerveza más.",
+        "Salud por lo que fue.",
+        "Beber no soluciona, pero mejora.",
+        "La birra no juzga, acompaña.",
+        "Que nunca falte una buena compañía… o un buen trago.",
+        "Lo malo se pasa con hielo.",
+        "Brindo por lo que viene."
+    ],
+    motivacion:[
+        "Eres más fuerte de lo que crees.",
+        "Hoy comienzas de nuevo 🔥",
+        "No te rindas todavía.",
+        "Lo mejor está por venir.",
+        "Disciplina mata talento.",
+        "Tú decides cuándo empieza tu cambio.",
+        "Un día a la vez, pero sin parar.",
+        "Hazlo por ti, no por ellos."
+    ],
+    amistad:[
+        "Un amigo vale oro.",
+        "Gracias por estar incluso en mis silencios.",
+        "La amistad verdadera no falla.",
+        "Hay amigos que son hogar.",
+        "Los amigos de verdad no se cuentan, se sienten.",
+        "Gracias por ser mi persona segura.",
+        "Un amigo real aparece cuando todos se van.",
+        "La vida es más bonita con amigos."
+    ],
+    random:[
+        "Modo tiktok ON ✨",
+        "Hoy estás brillando, literal.",
+        "La vida es estética si tú quieres.",
+        "Flow mágico activado 🌟",
+        "Hoy va a salir todo lindo, confía.",
+        "Energía bonita, día bonito.",
+        "Estás en tu mejor versión y ni cuenta te das.",
+        "Random pero aesthetic."
+    ],
+
+    /* PREMIUM */
+    chistes_negros:[
+        "Mi humor es tan oscuro que absorbe luz.",
+        "No es maldad, es humor avanzado.",
+        "Mi sombra tiene mejores decisiones que yo.",
+        "Mi humor es tan negro que si corre lo arrestan.",
+        "No es risa, es trauma disfrazado.",
+        "Mi vida es un chiste, pero sin gracia."
+    ],
+    humor_extremo:[
+        "No me sigas, yo tampoco sé donde voy.",
+        "Mi vida es un meme eterno.",
+        "Soy un caos con wifi.",
+        "Todo bien, pero mal.",
+        "Soy la prueba viviente de que se puede fallar y seguir vivo.",
+        "Soy un bug humano."
+    ],
+    ligue:[
+        "Si fueras canción, te tendría en repeat.",
+        "Tu sonrisa me rompió el algoritmo.",
+        "Prometo no ghostearte… hoy.",
+        "No soy Google, pero tengo lo que buscas.",
+        "Si fueras notificación, me alegrarías el día.",
+        "Dime que me extrañaste, aunque sea mentira."
+    ],
+    toxico:[
+        "No soy tóxico, tú exageras.",
+        "Si no me celas, ¿me quieres?",
+        "Yo sí quiero… pero peleando.",
+        "Hazte el difícil, me encantan los problemas.",
+        "Dime que no, para quererte más.",
+        "No soy intenso, soy detallista."
+    ],
+    indirectas:[
+        "No te hablo, pero tampoco te olvido.",
+        "Si quieres, bien. Si no, también.",
+        "A veces pierdes lo que no cuidas.",
+        "No fue falta de ganas, fue exceso de decepciones.",
+        "Si no das, no pidas.",
+        "Quien quiere, se nota."
+    ],
+    sad_pro:[
+        "A veces me rompo sin hacer ruido.",
+        "No estoy triste… estoy agotado.",
+        "Lo que callo pesa demasiado.",
+        "Mi mente es un lugar peligroso.",
+        "Estoy, pero no estoy.",
+        "Ser fuerte también cansa."
+    ],
+    motivacion_pro:[
+        "El dolor también construye leyendas.",
+        "Disciplina, incluso sin ganas.",
+        "No eres promedio, eres proceso.",
+        "Lo imposible solo tarda un poco más.",
+        "No pares, el final vale la pena.",
+        "Sin excusas, solo resultados."
+    ],
+    dark:[
+        "Mi mente es un laberinto sin mapa.",
+        "Hay noches que hablan más que las personas.",
+        "El silencio a veces grita.",
+        "Mis pensamientos tienen sombra.",
+        "No todo lo oscuro es malo.",
+        "La calma también es peligrosa."
+    ]
+};
+
+/* -----------------------------------------
+          GENERAR FRASE
+--------------------------------------------*/
+function generatePhrase(){
+    document.getElementById("clickSound").play();
+    let section = document.getElementById("section").value;
+
+    if(frases[section] === undefined){
+        bubble.innerText = "Esa categoría no existe 😅";
+        return;
+    }
+
+    if(section in unlocked && unlocked[section] === false){
+        bubble.innerText = "🔒 Esta categoría es premium. Cómprala en la tienda.";
+        return;
+    }
+
+    let arr = frases[section];
+    let frase = arr[Math.floor(Math.random()*arr.length)];
+
+    document.getElementById("bubble").innerText = frase;
+
+    coins += 1; // MENOS monedas por uso
+    localStorage.setItem("coins", coins);
+    document.getElementById("coins").innerText = coins;
+}
+
+/* -----------------------------------------
+           COMPRAR PACK
+--------------------------------------------*/
+function buyPack(pack, cost){
+    if(unlocked[pack]){
+        alert("Ya lo tienes ✨");
+        return;
+    }
+    if(coins < cost){
+        alert("No tienes suficientes monedas 😢");
+        return;
+    }
+
+    coins -= cost;
+    unlocked[pack] = true;
+
+    localStorage.setItem("coins", coins);
+    localStorage.setItem("unlocked", JSON.stringify(unlocked));
+
+    document.getElementById("coins").innerText = coins;
+
+    alert("¡Pack desbloqueado! 🎉");
+}
+</script>
+</body>
+</html>
